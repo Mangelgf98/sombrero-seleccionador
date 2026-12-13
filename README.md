@@ -4,7 +4,9 @@
 
 Un test de personalidad de fans de Harry Potter, en español. Descubre qué proporción de tus respuestas encaja con Gryffindor, Slytherin, Ravenclaw y Hufflepuff.
 
-- En cada partida se sortean 24 preguntas distintas de un banco de 48. Las opciones también cambian de orden.
+- En cada partida se sortean 12 preguntas de un banco de 48. Las opciones también cambian de orden. Si repites en la misma página, tienen prioridad las preguntas que no viste en la partida anterior.
+- ¿Ninguna respuesta te encaja? Pulsa «Cambiar pregunta» para sustituirla sin sumar puntos. Hay hasta 24 cambios por partida.
+- Al terminar puedes volver al menú, repetir o afinar tu resultado con otras 12 preguntas distintas. El resultado ampliado reúne las 24 respuestas. Los enlaces compartidos admiten ambos formatos.
 - Puedes volver atrás y corregir una respuesta. En ordenador también puedes usar las teclas A, B, C y D para responder y la flecha izquierda para retroceder.
 - Cada respuesta suma un voto. Se reparten 10 000 centésimas de porcentaje mediante el método del mayor resto. El resultado suma el 100 %. Los empates se deciden por votos antes de redondear.
 - Puedes compartir el resultado, copiar el enlace o descargar una tarjeta PNG. El sonido es opcional y las animaciones respetan la preferencia del dispositivo de reducir el movimiento.
@@ -17,7 +19,7 @@ Los recursos se sirven desde el propio sitio. Se aplica la [política de alojami
 
 ## Desarrollo
 
-Web estática sin dependencias de ejecución ni compilación. Para probarla, sirve la carpeta con `python -m http.server 8000 --bind 127.0.0.1` y abre [localhost](http://127.0.0.1:8000/). Para comprobar los recursos, el banco, el sorteo y las 2.925 distribuciones de votos, ejecuta `node --test`.
+Web estática sin dependencias de ejecución ni compilación. Para probarla, sirve la carpeta con `python -m http.server 8000 --bind 127.0.0.1` y abre [localhost](http://127.0.0.1:8000/). Para comprobar los recursos, el banco, el sorteo y las 3.380 distribuciones de votos de las dos modalidades, ejecuta `node --test`.
 
 GitHub Pages publica la raíz de la rama `main`.
 

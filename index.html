@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#041020">
   <title>El Sombrero Seleccionador · Descubre tu casa de Hogwarts</title>
-  <meta name="description" content="Responde a 24 preguntas y descubre cuánto hay en ti de Gryffindor, Slytherin, Ravenclaw y Hufflepuff. Comparte tu resultado con tus amigos.">
+  <meta name="description" content="Responde a 12 preguntas y descubre cuánto hay en ti de Gryffindor, Slytherin, Ravenclaw y Hufflepuff. Si quieres, afina tu resultado con 12 preguntas más.">
   <meta name="author" content="Mangelgf98">
   <meta property="og:title" content="El Sombrero Seleccionador">
-  <meta property="og:description" content="¿A qué casa de Hogwarts perteneces? Descúbrelo en 24 preguntas.">
+  <meta property="og:description" content="¿A qué casa de Hogwarts perteneces? Descúbrelo en 12 preguntas.">
   <meta property="og:image" content="https://mangelgf98.github.io/sombrero-seleccionador/assets/lago.webp">
   <link rel="icon" href="assets/sombrero.webp">
   <link rel="preload" href="assets/lago.webp" as="image">
   <link rel="preload" href="assets/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="quiz.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="quiz.js?v=2"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body data-view="home">
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -35,6 +35,7 @@
     <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
     <symbol id="repeatIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+    <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3m4-6c2-2 2-3 5-3h2m-3-3 3 3-3 3"/></symbol>
   </svg>
   <div class="scene" aria-hidden="true"></div>
   <div id="sparks" aria-hidden="true"></div>
@@ -58,16 +59,19 @@
       <div class="flourish" aria-hidden="true"><b></b><i></i><b></b></div>
       <p class="subtitle">¿A qué casa de Hogwarts perteneces?</p>
       <button class="primary" id="start"><svg aria-hidden="true"><use href="#wand"/></svg>Comenzar el test</button>
-      <div class="details"><svg aria-hidden="true"><use href="#paper"/></svg>24 preguntas <b></b><svg aria-hidden="true"><use href="#clock"/></svg>5 minutos</div>
+      <div class="details"><svg aria-hidden="true"><use href="#paper"/></svg>12 preguntas <b></b><svg aria-hidden="true"><use href="#clock"/></svg>2–3 minutos</div>
       <div id="houses" class="crests" role="group" aria-label="Descubre las cuatro casas"></div>
       <noscript>Activa JavaScript para comenzar el test.</noscript>
     </section>
     <section id="play" hidden aria-labelledby="question">
       <div class="counter" id="counter"></div>
-      <div class="track" role="progressbar" aria-label="Pregunta" aria-valuemin="1" aria-valuemax="24"><div></div></div>
+      <div class="track" role="progressbar" aria-label="Pregunta" aria-valuemin="1" aria-valuemax="12"><div></div></div>
       <h2 tabindex="-1" id="question" aria-describedby="counter"></h2>
       <div id="choices"></div>
-      <button class="subtle" id="back"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg><span>Anterior</span></button>
+      <div class="links">
+        <button class="subtle" id="back"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg><span>Anterior</span></button>
+        <button class="subtle" id="swap" title="Si ninguna opción te encaja, prueba otra pregunta"><svg aria-hidden="true"><use href="#shuffle"/></svg>Cambiar pregunta</button>
+      </div>
     </section>
     <section id="result" hidden aria-labelledby="verdict">
       <div id="winning"></div>
@@ -75,12 +79,20 @@
       <h2 id="verdict" tabindex="-1"></h2>
       <p id="description"></p>
       <div id="ranking"></div>
+      <button id="extend" hidden>
+        <svg aria-hidden="true"><use href="#wand"/></svg>
+        <span>¿Quieres afinar tu resultado?<small>Responder 12 preguntas más</small></span>
+        <svg aria-hidden="true"><use href="#arrow"/></svg>
+      </button>
       <div class="actions">
         <button class="primary" id="shareResult"><svg aria-hidden="true"><use href="#share"/></svg>Compartir resultado</button>
         <button class="round" id="copy" aria-label="Copiar enlace" title="Copiar enlace"><svg aria-hidden="true"><use href="#link"/></svg></button>
         <button class="round" id="save" aria-label="Descargar imagen" title="Descargar imagen"><svg aria-hidden="true"><use href="#download"/></svg></button>
       </div>
-      <button class="subtle" id="again"><svg aria-hidden="true"><use href="#repeatIcon"/></svg><span>Repetir el test</span></button>
+      <div class="links">
+        <button class="subtle" id="menu"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg>Volver al menú</button>
+        <button class="subtle" id="again"><svg aria-hidden="true"><use href="#repeatIcon"/></svg><span>Repetir el test</span></button>
+      </div>
     </section>
   </main>
   <footer><button id="about">Creado por Mangelgf98</button></footer>

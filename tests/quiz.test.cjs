@@ -30,7 +30,7 @@ test('the bank has 48 distinct questions and one choice per house', () => {
   }
 });
 
-test('draw samples 24 distinct entries and shuffles choices independently', () => {
+test('draw supplies two rounds of 12 plus replacements and shuffles choices independently', () => {
   let state = 0x484f4757;
   const { bank, draw } = loadQuiz(() => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -43,7 +43,9 @@ test('draw samples 24 distinct entries and shuffles choices independently', () =
   const firstQuestions = new Set();
 
   for (let run = 0; run < 50; run++) {
-    const questions = local(draw());
+    const deck = local(draw());
+    assert.equal(new Set(deck.map(q => q.text)).size, 48);
+    const questions = deck.slice(0, 24);
     assert.equal(questions.length, 24);
     assert.equal(new Set(questions.map(({ text }) => text)).size, 24);
     firstQuestions.add(questions[0].text);
@@ -74,10 +76,41 @@ test('draw covers the valid random-number boundaries', () => {
   const first = local(largest.draw());
   const rotated = local(smallest.draw());
 
-  assert.deepEqual(first, local(largest.bank.slice(0, 24)));
+  assert.deepEqual(first, local(largest.bank));
   assert.deepEqual(rotated.map(({ text }) => text),
-    local(smallest.bank.slice(1, 25)).map(({ text }) => text));
+    local(smallest.bank.slice(1).concat(smallest.bank[0])).map(({ text }) => text));
   assert.deepEqual(rotated[0].options.map(({ house }) => house), [1, 2, 3, 0]);
+});
+
+test('a replay prioritises unseen questions, even with swaps', () => {
+  const {draw, roundSize} = loadQuiz();
+  assert.equal(roundSize, 12);
+  for (const n of [12, 24, 27, 38, 48]) {
+    const seen = new Set(draw().slice(0, n).map(q => q.text));
+    const next = draw(seen);
+    assert.equal(next.length, 48);
+    next.forEach((q,i) => assert.equal(seen.has(q.text), i >= 48 - n));
+  }
+});
+
+test('all 455 short results sum to 100.00% with the right precision', () => {
+  const {percentages} = loadQuiz();
+  let tested = 0;
+  for (let a = 0; a <= 12; a++) {
+    for (let b = 0; b <= 12-a; b++) {
+      for (let c = 0; c <= 12-a-b; c++) {
+        const votes = [a,b,c,12-a-b-c];
+        const units = local(percentages(votes));
+        assert.equal(units.reduce((sum,n) => sum+n, 0), 10000);
+        units.forEach((u,i) => assert(Math.abs(u - votes[i]*10000/12) < 1));
+        tested++;
+      }
+    }
+  }
+  assert.equal(tested, 455);
+  assert.deepEqual(local(percentages([3,3,3,3])), [2500,2500,2500,2500]);
+  assert.deepEqual(local(percentages([1,2,3,6])), [833,1667,2500,5000]);
+  assert.throws(() => percentages([1,1,1,1]));
 });
 
 test('all 2,925 distributions sum to 100.00% and use stable largest remainders', () => {

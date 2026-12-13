@@ -25,6 +25,9 @@ const houses = [
 ];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let questions = [], answers = [], index = 0, pending, toastTimer;
+const {roundSize} = Quiz;
+const seen = new Set();
+let remaining = [];
 let resultCounts, resultOrder, resultUnits;
 const icon = name => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
 const crest = id => '<span aria-hidden="true" class="crest house' + id + '"></span>';
@@ -85,7 +88,8 @@ houseButtons($('houses'), guide);
 $('guide').onclick = () => guide(view() === 'result' ? resultOrder[0] : 0);
 $('about').onclick = () => dialog('Sobre el test',
   '<p>Un proyecto de fans de <a href="https://github.com/Mangelgf98/sombrero-seleccionador" target="_blank" rel="noopener">Mangelgf98</a>, sin vinculación oficial con Harry Potter ni sus titulares.</p>' +
-  '<p>En cada test se eligen 24 de 48 preguntas al azar. Cada respuesta suma un punto a una casa. El redondeo puede variar una centésima para que el total sea el 100 %.</p>' +
+  '<p>Responde a 12 preguntas al azar de un total de 48. Si ninguna opción te encaja, pulsa «Cambiar pregunta». Al final puedes añadir otras 12 y ver el resultado de las 24 juntas.</p>' +
+  '<p>Cada respuesta suma un punto a una casa. El redondeo puede variar una centésima para que el total sea el 100 %.</p>' +
   '<p>Las respuestas se calculan en tu dispositivo y se pierden al recargar la página. El enlace compartido contiene únicamente los cuatro recuentos. La web no recopila estadísticas de los resultados.</p>');
 
 function clearHash() {
@@ -97,9 +101,13 @@ function home() {
   clearHash();
   answers = [];
   questions = [];
+  remaining = [];
+  index = 0;
   show('home', 'title');
 }
+$('menu').onclick = home;
 $('home').onclick = () => {
+  if (pending) return;
   if (view() === 'play' && (answers.length || index)) {
     dialog('¿Volver al inicio?', '<p>Perderás las respuestas de este test.</p><button id="leave" class="primary">Volver al inicio</button><br><button class="subtle" id="stay">Seguir con el test</button>');
     $('leave').onclick = () => { $('modal').close(); home(); };
@@ -109,7 +117,10 @@ $('home').onclick = () => {
 
 function begin() {
   clearHash();
-  questions = Quiz.draw();
+  $('notice').textContent = '';
+  remaining = Quiz.draw(seen);
+  seen.clear();
+  questions = remaining.splice(0, roundSize);
   answers = [];
   index = 0;
   chord([392, 493.88, 587.33]);
@@ -117,15 +128,38 @@ function begin() {
   show('play', 'question');
 }
 $('start').onclick = $('again').onclick = begin;
+$('extend').onclick = () => {
+  if (questions.length !== roundSize || answers.length !== roundSize) return;
+  questions.push(...remaining.splice(0, roundSize));
+  index = roundSize;
+  chord([493.88, 587.33, 659.25]);
+  renderQuestion();
+  show('play', 'question');
+};
+
+// Keep enough unseen questions to offer the full second round.
+function canSwap() {
+  return remaining.length > 2 * roundSize - questions.length;
+}
+$('swap').onclick = () => {
+  if (pending || !canSwap() || view() !== 'play') return;
+  questions[index] = remaining.shift();
+  delete answers[index];
+  tone(587.33);
+  renderQuestion();
+};
 
 function renderQuestion() {
   const {text, options} = questions[index];
+  seen.add(text);
+  $('swap').hidden = !canSwap();
   $('counter').textContent = 'Pregunta ' + (index + 1) + ' de ' + questions.length;
   const track = document.querySelector('.track');
+  track.setAttribute('aria-valuemax', questions.length);
   track.setAttribute('aria-valuenow', index + 1);
   track.firstElementChild.style.width = (index + 1) / questions.length * 100 + '%';
   $('question').textContent = text;
-  $('back').querySelector('span').textContent = index ? 'Anterior' : 'Volver al inicio';
+  $('back').querySelector('span').textContent = !index ? 'Menú' : index === roundSize ? 'Ver resultado' : 'Anterior';
   $('choices').replaceChildren();
   options.forEach(({text, house}, i) => {
     const button = document.createElement('button');
@@ -163,17 +197,24 @@ function choose(button, house) {
       index++;
       renderQuestion();
     } else {
-      const counts = [0,0,0,0];
-      answers.forEach(house => counts[house]++);
-      renderResult(counts, false);
-      answers = [];
-      questions = [];
+      finishRound();
     }
   }, reduced.matches ? 100 : 265);
+}
+function finishRound() {
+  const counts = [0,0,0,0];
+  answers.forEach(house => counts[house]++);
+  renderResult(counts, false);
 }
 $('back').onclick = () => {
   if (pending) return;
   if (!index) { $('home').click(); return; }
+  if (index === roundSize) {
+    remaining.unshift(...questions.splice(roundSize));
+    answers.length = roundSize;
+    finishRound();
+    return;
+  }
   index--;
   renderQuestion();
 };
@@ -187,18 +228,20 @@ document.addEventListener('keydown', event => {
 
 function renderResult(counts, shared) {
   resultCounts = counts;
+  const total = counts.reduce((a,b) => a+b,0);
+  $('extend').hidden = shared || total !== roundSize;
   resultUnits = Quiz.percentages(counts);
   resultOrder = [0,1,2,3].sort((a,b) => counts[b] - counts[a]);
   const top = resultOrder.filter(i => counts[i] === counts[resultOrder[0]]);
   const tie = top.length > 1;
   $('winning').classList.toggle('multi', tie);
   $('winning').innerHTML = top.map(crest).join('');
-  $('intro').textContent = shared ? 'Resultado compartido' : tie ? 'El Sombrero duda entre…' : 'Tu casa es';
+  $('intro').textContent = (shared ? 'Resultado compartido' : 'Tu resultado') + ' · ' + total + ' preguntas';
   $('verdict').textContent = top.length === 4 ? 'Las cuatro casas' :
     new Intl.ListFormat('es').format(top.map(i => houses[i].name));
   $('verdict').classList.toggle('tie', tie);
   $('description').textContent = tie ?
-    (top.length === 4 ? '¡Equilibrio perfecto! Seis respuestas para cada casa.' : 'Empate en el primer puesto. Estas casas han recibido el mismo número de puntos.') :
+    (top.length === 4 ? '¡Equilibrio perfecto! Un 25 % de cada casa.' : 'El Sombrero duda. Estas casas han empatado en el primer puesto.') :
     shared ? houses[top[0]].traits : houses[top[0]].message;
   $('ranking').innerHTML = resultOrder.map(i =>
     '<div class="row">' + crest(i) + '<span>' + houses[i].name + '</span><strong>' + format(resultUnits[i]) +
@@ -218,7 +261,10 @@ function readUrl() {
   pending = null;
   const match = /^#casas=(\d{1,2})-(\d{1,2})-(\d{1,2})-(\d{1,2})$/.exec(location.hash);
   const counts = match?.slice(1).map(Number);
-  if (counts && counts.reduce((a,b) => a+b,0) === 24) {
+  if (counts && [roundSize, 2 * roundSize].includes(counts.reduce((a,b) => a+b,0))) {
+    questions = [];
+    remaining = [];
+    answers = [];
     renderResult(counts,true);
   } else {
     if (location.hash) toast('Enlace de resultado no válido. Puedes hacer tu propio test.');
