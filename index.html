@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#041020">
+  <title>El Sombrero Seleccionador · Descubre tu casa de Hogwarts</title>
+  <meta name="description" content="Responde a 24 preguntas y descubre cuánto hay en ti de Gryffindor, Slytherin, Ravenclaw y Hufflepuff. Comparte tu resultado con tus amigos.">
+  <meta name="author" content="Mangelgf98">
+  <meta property="og:title" content="El Sombrero Seleccionador">
+  <meta property="og:description" content="¿A qué casa de Hogwarts perteneces? Descúbrelo en 24 preguntas.">
+  <meta property="og:image" content="https://mangelgf98.github.io/sombrero-seleccionador/assets/lago.webp">
+  <link rel="icon" href="assets/sombrero.webp">
+  <link rel="preload" href="assets/lago.webp" as="image">
+  <link rel="preload" href="assets/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="quiz.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body data-view="home">
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="castle" viewBox="0 0 48 48">
+      <path d="M3 43h42M6 43V26H4l4-13 4 13h-2v5h5V17h-2l4-11 4 11h-2v7l5-5 5 5v-9h-2l4-12 4 12h-2v16h5v-7h-2l4-13 4 13h-2v19M15 31v-4l9-8 9 8M15 27v16m18-16v16M20 43v-7q4-8 8 0v7M8 34v4m32-4v4M17 6V2m14 1V1M8 14v-4m32 1V7M17 17h2m10-2h3M24 19v-7m0 1 4 1-4 1"/>
+      <circle cx="24" cy="27" r="2"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3.5 2 4.5v14c4-1 7-.5 10 1.5 3-2 6-2.5 10-1.5v-14C18 3.5 15 4 12 6Zm0 0v14"/></symbol>
+    <symbol id="on" viewBox="0 0 24 24"><path d="M11 4 6 9H2v6h4l5 5zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="off" viewBox="0 0 24 24"><path d="M11 4 6 9H2v6h4l5 5zM16 9l6 6m-6 0 6-6"/></symbol>
+    <symbol id="wand" viewBox="0 0 24 24"><path d="m3 18 11-11 3 3L6 21a2.1 2.1 0 0 1-3-3Zm8-8 3 3M5 3v5M2.5 5.5h5M19 1v5m-2.5-2.5h5M19 14v6m-3-3h6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="paper" viewBox="0 0 24 24"><path d="M19 17V6a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v3h5m0 8V5a2 2 0 0 0-2-2m4 18h10a3 3 0 0 0 3-3v-1H5v1a3 3 0 0 0 3 3h1Zm2-13h4m-4 4h4"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-4m-6 7 6 4"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="repeatIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+  </svg>
+  <div class="scene" aria-hidden="true"></div>
+  <div id="sparks" aria-hidden="true"></div>
+  <header>
+    <button class="brand" id="home" aria-label="Hogwarts, ir al inicio">
+      <svg aria-hidden="true"><use href="#castle"/></svg>Hogwarts
+    </button>
+    <nav aria-label="Utilidades">
+      <button id="guide"><svg aria-hidden="true"><use href="#book"/></svg>Las casas</button>
+      <button class="round" id="sound" aria-label="Activar sonido" aria-pressed="false" title="Activar sonido"><svg aria-hidden="true"><use href="#off"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <section id="landing" aria-labelledby="title">
+      <div class="magic" aria-hidden="true">
+        <div class="orbit"></div>
+        <img src="assets/sombrero.webp" alt="" width="520" height="520">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <h1 id="title" tabindex="-1">El Sombrero <span>Seleccionador</span></h1>
+      <div class="flourish" aria-hidden="true"><b></b><i></i><b></b></div>
+      <p class="subtitle">¿A qué casa de Hogwarts perteneces?</p>
+      <button class="primary" id="start"><svg aria-hidden="true"><use href="#wand"/></svg>Comenzar el test</button>
+      <div class="details"><svg aria-hidden="true"><use href="#paper"/></svg>24 preguntas <b></b><svg aria-hidden="true"><use href="#clock"/></svg>5 minutos</div>
+      <div id="houses" class="crests" role="group" aria-label="Descubre las cuatro casas"></div>
+      <noscript>Activa JavaScript para comenzar el test.</noscript>
+    </section>
+    <section id="play" hidden aria-labelledby="question">
+      <div class="counter" id="counter"></div>
+      <div class="track" role="progressbar" aria-label="Pregunta" aria-valuemin="1" aria-valuemax="24"><div></div></div>
+      <h2 tabindex="-1" id="question" aria-describedby="counter"></h2>
+      <div id="choices"></div>
+      <button class="subtle" id="back"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg><span>Anterior</span></button>
+    </section>
+    <section id="result" hidden aria-labelledby="verdict">
+      <div id="winning"></div>
+      <p class="counter" id="intro"></p>
+      <h2 id="verdict" tabindex="-1"></h2>
+      <p id="description"></p>
+      <div id="ranking"></div>
+      <div class="actions">
+        <button class="primary" id="shareResult"><svg aria-hidden="true"><use href="#share"/></svg>Compartir resultado</button>
+        <button class="round" id="copy" aria-label="Copiar enlace" title="Copiar enlace"><svg aria-hidden="true"><use href="#link"/></svg></button>
+        <button class="round" id="save" aria-label="Descargar imagen" title="Descargar imagen"><svg aria-hidden="true"><use href="#download"/></svg></button>
+      </div>
+      <button class="subtle" id="again"><svg aria-hidden="true"><use href="#repeatIcon"/></svg><span>Repetir el test</span></button>
+    </section>
+  </main>
+  <footer><button id="about">Creado por Mangelgf98</button></footer>
+  <dialog id="modal" aria-labelledby="modalHeading">
+    <button class="round" id="dismiss" aria-label="Cerrar"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="modalHeading"></h2>
+    <div id="content"></div>
+  </dialog>
+  <div role="status" id="notice"></div>
+</body>
+</html>

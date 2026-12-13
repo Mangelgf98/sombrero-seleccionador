@@ -1,0 +1,4 @@
+.local/
+assets/*.png
+*.tmp
+node_modules/
