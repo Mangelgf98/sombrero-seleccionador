@@ -5,7 +5,7 @@
 Un test de personalidad de fans de Harry Potter, en español. Descubre qué proporción de tus respuestas encaja con Gryffindor, Slytherin, Ravenclaw y Hufflepuff.
 
 - En cada partida se sortean 12 preguntas de un banco de 48. Las opciones también cambian de orden. Si repites en la misma página, tienen prioridad las preguntas que no viste en la partida anterior.
-- ¿Ninguna respuesta te encaja? Pulsa «Cambiar pregunta» para sustituirla sin sumar puntos. Hay hasta 24 cambios por partida.
+- Cada pregunta es obligatoria. Solo avanzas al elegir una respuesta. Las preguntas de las dos rondas quedan fijadas al empezar la partida.
 - Al terminar puedes volver al menú, repetir o afinar tu resultado con otras 12 preguntas distintas. El resultado ampliado reúne las 24 respuestas. Los enlaces compartidos admiten ambos formatos.
 - Puedes volver atrás y corregir una respuesta. En ordenador también puedes usar las teclas A, B, C y D para responder y la flecha izquierda para retroceder.
 - Cada respuesta suma un voto. Se reparten 10 000 centésimas de porcentaje mediante el método del mayor resto. El resultado suma el 100 %. Los empates se deciden por votos antes de redondear.

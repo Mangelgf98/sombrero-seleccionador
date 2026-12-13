@@ -262,12 +262,12 @@
     return shuffled;
   }
 
-  // Keep the remaining questions available for the extra round and swaps.
+  // Fix both rounds at the start, prioritising questions not seen last time.
   function draw(previous = new Set()) {
     const deck = shuffle(bank);
     const fresh = deck.filter(({text}) => !previous.has(text));
     const recent = deck.filter(({text}) => previous.has(text));
-    return fresh.concat(recent).map(({ text, options }) => ({
+    return fresh.concat(recent).slice(0, 2 * roundSize).map(({ text, options }) => ({
       text,
       options: shuffle(options).map((option) => ({ ...option })),
     }));

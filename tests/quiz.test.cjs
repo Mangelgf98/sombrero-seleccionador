@@ -30,7 +30,7 @@ test('the bank has 48 distinct questions and one choice per house', () => {
   }
 });
 
-test('draw supplies two rounds of 12 plus replacements and shuffles choices independently', () => {
+test('draw fixes two rounds of 12 and shuffles choices independently', () => {
   let state = 0x484f4757;
   const { bank, draw } = loadQuiz(() => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -43,9 +43,7 @@ test('draw supplies two rounds of 12 plus replacements and shuffles choices inde
   const firstQuestions = new Set();
 
   for (let run = 0; run < 50; run++) {
-    const deck = local(draw());
-    assert.equal(new Set(deck.map(q => q.text)).size, 48);
-    const questions = deck.slice(0, 24);
+    const questions = local(draw());
     assert.equal(questions.length, 24);
     assert.equal(new Set(questions.map(({ text }) => text)).size, 24);
     firstQuestions.add(questions[0].text);
@@ -76,20 +74,20 @@ test('draw covers the valid random-number boundaries', () => {
   const first = local(largest.draw());
   const rotated = local(smallest.draw());
 
-  assert.deepEqual(first, local(largest.bank));
+  assert.deepEqual(first, local(largest.bank.slice(0,24)));
   assert.deepEqual(rotated.map(({ text }) => text),
-    local(smallest.bank.slice(1).concat(smallest.bank[0])).map(({ text }) => text));
+    local(smallest.bank.slice(1,25)).map(({ text }) => text));
   assert.deepEqual(rotated[0].options.map(({ house }) => house), [1, 2, 3, 0]);
 });
 
-test('a replay prioritises unseen questions, even with swaps', () => {
+test('a replay avoids questions seen during the preceding game', () => {
   const {draw, roundSize} = loadQuiz();
   assert.equal(roundSize, 12);
-  for (const n of [12, 24, 27, 38, 48]) {
+  for (const n of [1, 12, 16, 24]) {
     const seen = new Set(draw().slice(0, n).map(q => q.text));
     const next = draw(seen);
-    assert.equal(next.length, 48);
-    next.forEach((q,i) => assert.equal(seen.has(q.text), i >= 48 - n));
+    assert.equal(next.length, 24);
+    next.forEach(q => assert(!seen.has(q.text)));
   }
 });
 

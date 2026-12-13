@@ -88,7 +88,7 @@ houseButtons($('houses'), guide);
 $('guide').onclick = () => guide(view() === 'result' ? resultOrder[0] : 0);
 $('about').onclick = () => dialog('Sobre el test',
   '<p>Un proyecto de fans de <a href="https://github.com/Mangelgf98/sombrero-seleccionador" target="_blank" rel="noopener">Mangelgf98</a>, sin vinculación oficial con Harry Potter ni sus titulares.</p>' +
-  '<p>Responde a 12 preguntas al azar de un total de 48. Si ninguna opción te encaja, pulsa «Cambiar pregunta». Al final puedes añadir otras 12 y ver el resultado de las 24 juntas.</p>' +
+  '<p>El Sombrero elige 12 de las 48 preguntas al azar. Para avanzar, elige la opción que más se parezca a ti. Al final puedes responder a otras 12 y ver el resultado de las 24 juntas.</p>' +
   '<p>Cada respuesta suma un punto a una casa. El redondeo puede variar una centésima para que el total sea el 100 %.</p>' +
   '<p>Las respuestas se calculan en tu dispositivo y se pierden al recargar la página. El enlace compartido contiene únicamente los cuatro recuentos. La web no recopila estadísticas de los resultados.</p>');
 
@@ -137,29 +137,16 @@ $('extend').onclick = () => {
   show('play', 'question');
 };
 
-// Keep enough unseen questions to offer the full second round.
-function canSwap() {
-  return remaining.length > 2 * roundSize - questions.length;
-}
-$('swap').onclick = () => {
-  if (pending || !canSwap() || view() !== 'play') return;
-  questions[index] = remaining.shift();
-  delete answers[index];
-  tone(587.33);
-  renderQuestion();
-};
-
 function renderQuestion() {
   const {text, options} = questions[index];
   seen.add(text);
-  $('swap').hidden = !canSwap();
   $('counter').textContent = 'Pregunta ' + (index + 1) + ' de ' + questions.length;
   const track = document.querySelector('.track');
   track.setAttribute('aria-valuemax', questions.length);
   track.setAttribute('aria-valuenow', index + 1);
   track.firstElementChild.style.width = (index + 1) / questions.length * 100 + '%';
   $('question').textContent = text;
-  $('back').querySelector('span').textContent = !index ? 'Menú' : index === roundSize ? 'Ver resultado' : 'Anterior';
+  $('back').querySelector('span').textContent = !index ? 'Volver al menú' : index === roundSize ? 'Volver al resultado de 12' : 'Anterior';
   $('choices').replaceChildren();
   options.forEach(({text, house}, i) => {
     const button = document.createElement('button');
@@ -202,6 +189,8 @@ function choose(button, house) {
   }, reduced.matches ? 100 : 265);
 }
 function finishRound() {
+  if (answers.length !== questions.length ||
+      !questions.every((q,i) => q.options.some(option => option.house === answers[i]))) return;
   const counts = [0,0,0,0];
   answers.forEach(house => counts[house]++);
   renderResult(counts, false);
